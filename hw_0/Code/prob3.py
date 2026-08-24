@@ -1,13 +1,14 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-eps = 1
+e = 1
 alpha = 1
 
+#Starting with x=0 tends to singularity, so i started with x=0.8
 x = np.linspace(0.8, 3, 500)
 
-f = eps * ((alpha / x) ** 12 - 2 * (alpha / x) ** 6)
-g = 12 * eps * (alpha / x) ** 6 * ((alpha / x) ** 6 - 1) / x
+f = e * ((alpha / x) ** 12 - 2 * (alpha / x) ** 6)
+g = 12 * e * (alpha / x) ** 6 * ((alpha / x) ** 6 - 1) / x
 
 plt.figure()
 plt.plot(x, f)
