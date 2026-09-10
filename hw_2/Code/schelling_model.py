@@ -7,11 +7,6 @@ import matplotlib.pyplot as plt
 
 class SchellingModel:
     def __init__(self, size: int = 150, num_agents: int = 20000, threshold: int = 3):
-        """
-        threshold: minimum number of same-type neighbors (out of up to 8)
-                   an agent needs to be satisfied. This is the "t" from the
-                   assignment (t = 2, 3, or 4).
-        """
         self.size = size
         self.num_agents = num_agents
         self.threshold = threshold
@@ -20,7 +15,6 @@ class SchellingModel:
         self.initialize_grid()
 
     def initialize_grid(self):
-        """Place num_agents/2 'X' and num_agents/2 'O' on random cells."""
         positions = [(x, y) for x in range(self.size) for y in range(self.size)]
         np.random.shuffle(positions)
 
