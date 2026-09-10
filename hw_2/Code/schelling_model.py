@@ -33,7 +33,6 @@ class SchellingModel:
         self.current = self.past.copy()
 
     def get_neighbors(self, pos: Tuple[int, int]) -> List[Tuple[int, int]]:
-        """Moore neighborhood (up to 8 adjacent cells, fewer at the edges)."""
         x, y = pos
         neighbors = []
         for dx in (-1, 0, 1):
@@ -46,11 +45,6 @@ class SchellingModel:
         return neighbors
 
     def is_satisfied(self, pos: Tuple[int, int], grid: np.ndarray, agent_type: str = None) -> bool:
-        """
-        Check whether an agent of type `agent_type` is satisfied at `pos`
-        in `grid`. If agent_type is not given, it is read from grid[pos]
-        (an empty cell is always considered satisfied).
-        """
         if agent_type is None:
             agent_type = grid[pos]
             if agent_type == ' ':
@@ -62,12 +56,7 @@ class SchellingModel:
         return same_type_neighbors >= self.threshold
 
     def _neighbor_counts(self, mask: np.ndarray) -> np.ndarray:
-        """
-        Vectorized version of "how many of my 8 neighbors are in mask",
-        computed for every cell at once. Equivalent to calling
-        sum(mask[n] for n in get_neighbors(pos)) for every pos, but avoids
-        a slow Python double-loop over all 22,500 cells.
-        """
+        
         padded = np.pad(mask.astype(np.int32), 1)
         counts = np.zeros_like(mask, dtype=np.int32)
         for dx in (-1, 0, 1):
@@ -78,21 +67,7 @@ class SchellingModel:
         return counts
 
     def find_satisfaction(self, pos: Tuple[int, int], satisfying_empty: np.ndarray, taken: Set[Tuple[int, int]]) -> Tuple[int, int]:
-        """
-        BFS outward from pos over the past grid, returning the closest
-        empty cell where the agent would be satisfied. `satisfying_empty`
-        is a boolean grid (precomputed for this step) that is True at
-        every empty cell that would satisfy this agent type. `taken`
-        holds empty cells already claimed by other agents moving this
-        step. Falls back to pos itself if nothing is found.
-
-        This is the "one BFS per unsatisfied agent" approach described in
-        the assignment. It is correct but, with thousands of unsatisfied
-        agents on a 150x150 grid, far too slow to run 10,000 iterations
-        with (each call can end up scanning a large chunk of the grid).
-        `_nearest_satisfying_cell` below computes the same answer for
-        every cell at once and is what `step()` actually uses.
-        """
+        
         visited = {pos}
         queue = deque([pos])
 
@@ -111,14 +86,6 @@ class SchellingModel:
         return pos
 
     def _nearest_satisfying_cell(self, satisfying_empty: np.ndarray):
-        """
-        Multi-source BFS: instead of searching outward from each
-        unsatisfied agent separately (slow), search outward from *all*
-        satisfying empty cells at once. This visits every grid cell only
-        once and yields, for every position, the nearest satisfying cell
-        and its distance -- the same result `find_satisfaction` would
-        compute per agent, but for the whole grid in one pass.
-        """
         dist = np.full((self.size, self.size), -1, dtype=np.int32)
         nearest = np.empty((self.size, self.size), dtype=object)
 
@@ -140,7 +107,6 @@ class SchellingModel:
         return nearest, dist
 
     def step(self):
-        """Perform one simulation step."""
         mask_x = self.past == 'X'
         mask_o = self.past == 'O'
         mask_empty = ~(mask_x | mask_o)
@@ -148,27 +114,16 @@ class SchellingModel:
         count_x = self._neighbor_counts(mask_x)
         count_o = self._neighbor_counts(mask_o)
 
-        # 1. Find all unsatisfied agents in the past grid.
         unsatisfied_mask = (mask_x & (count_x < self.threshold)) | (mask_o & (count_o < self.threshold))
 
-        # An empty cell satisfies an X (resp. O) agent if it already has
-        # enough X (resp. O) neighbors -- placing the agent there doesn't
-        # change its own neighbor count, only its neighbors'.
         satisfying_empty = {
             'X': mask_empty & (count_x >= self.threshold),
             'O': mask_empty & (count_o >= self.threshold),
         }
 
-        # 2. For each type, find the nearest satisfying empty cell for
-        # every position on the grid in a single multi-source BFS.
         nearest = {}
         for agent_type in ('X', 'O'):
             nearest[agent_type], _ = self._nearest_satisfying_cell(satisfying_empty[agent_type])
-
-        # 3. Move unsatisfied agents into the current grid. If several
-        # agents are nearest to the same empty cell, the first one
-        # processed claims it; the rest stay put and will retry (BFS
-        # again) on the next iteration.
         self.current = self.past.copy()
         taken: Set[Tuple[int, int]] = set()
 
@@ -183,11 +138,9 @@ class SchellingModel:
                 self.current[new_pos] = agent_type
                 taken.add(new_pos)
 
-        # 4. Swap: current becomes past for the next iteration.
         self.past = self.current
 
     def visualize(self, title: str = '', save_path: str = None):
-        """Save (and optionally show) the current state of the grid."""
         plt.figure(figsize=(8, 8))
         grid = np.where(self.current == 'X', 1, np.where(self.current == 'O', 0, 0.5))
         plt.imshow(grid, cmap='coolwarm')
@@ -199,8 +152,6 @@ class SchellingModel:
 
 
 def run_simulation(threshold: int, iterations: List[int], out_dir: str):
-    """Run one simulation for a given threshold t and save grid images
-    at the requested iteration numbers."""
     model = SchellingModel(threshold=threshold)
     for step in range(max(iterations)):
         model.step()
