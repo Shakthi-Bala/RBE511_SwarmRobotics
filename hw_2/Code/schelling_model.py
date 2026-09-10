@@ -61,12 +61,37 @@ class SchellingModel:
         )
         return same_type_neighbors >= self.threshold
 
-    def find_satisfaction(self, pos: Tuple[int, int], agent_type: str, taken: Set[Tuple[int, int]]) -> Tuple[int, int]:
+    def _neighbor_counts(self, mask: np.ndarray) -> np.ndarray:
+        """
+        Vectorized version of "how many of my 8 neighbors are in mask",
+        computed for every cell at once. Equivalent to calling
+        sum(mask[n] for n in get_neighbors(pos)) for every pos, but avoids
+        a slow Python double-loop over all 22,500 cells.
+        """
+        padded = np.pad(mask.astype(np.int32), 1)
+        counts = np.zeros_like(mask, dtype=np.int32)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if dx == 0 and dy == 0:
+                    continue
+                counts += padded[1 + dx: 1 + dx + self.size, 1 + dy: 1 + dy + self.size]
+        return counts
+
+    def find_satisfaction(self, pos: Tuple[int, int], satisfying_empty: np.ndarray, taken: Set[Tuple[int, int]]) -> Tuple[int, int]:
         """
         BFS outward from pos over the past grid, returning the closest
-        empty cell where agent_type would be satisfied. `taken` holds
-        empty cells already claimed by other agents moving this step.
-        Falls back to pos itself if nothing is found.
+        empty cell where the agent would be satisfied. `satisfying_empty`
+        is a boolean grid (precomputed for this step) that is True at
+        every empty cell that would satisfy this agent type. `taken`
+        holds empty cells already claimed by other agents moving this
+        step. Falls back to pos itself if nothing is found.
+
+        This is the "one BFS per unsatisfied agent" approach described in
+        the assignment. It is correct but, with thousands of unsatisfied
+        agents on a 150x150 grid, far too slow to run 10,000 iterations
+        with (each call can end up scanning a large chunk of the grid).
+        `_nearest_satisfying_cell` below computes the same answer for
+        every cell at once and is what `step()` actually uses.
         """
         visited = {pos}
         queue = deque([pos])
@@ -78,37 +103,87 @@ class SchellingModel:
                     continue
                 visited.add(n)
 
-                if self.past[n] == ' ' and n not in taken:
-                    if self.is_satisfied(n, self.past, agent_type):
-                        return n
+                if satisfying_empty[n] and n not in taken:
+                    return n
 
                 queue.append(n)
 
         return pos
 
+    def _nearest_satisfying_cell(self, satisfying_empty: np.ndarray):
+        """
+        Multi-source BFS: instead of searching outward from each
+        unsatisfied agent separately (slow), search outward from *all*
+        satisfying empty cells at once. This visits every grid cell only
+        once and yields, for every position, the nearest satisfying cell
+        and its distance -- the same result `find_satisfaction` would
+        compute per agent, but for the whole grid in one pass.
+        """
+        dist = np.full((self.size, self.size), -1, dtype=np.int32)
+        nearest = np.empty((self.size, self.size), dtype=object)
+
+        queue = deque()
+        for x, y in zip(*np.where(satisfying_empty)):
+            pos = (int(x), int(y))
+            dist[pos] = 0
+            nearest[pos] = pos
+            queue.append(pos)
+
+        while queue:
+            cx, cy = queue.popleft()
+            for n in self.get_neighbors((cx, cy)):
+                if dist[n] == -1:
+                    dist[n] = dist[cx, cy] + 1
+                    nearest[n] = nearest[cx, cy]
+                    queue.append(n)
+
+        return nearest, dist
+
     def step(self):
         """Perform one simulation step."""
-        # 1. Find all unsatisfied agents in the past grid.
-        unsatisfied = [
-            (x, y)
-            for x in range(self.size)
-            for y in range(self.size)
-            if self.past[x, y] != ' ' and not self.is_satisfied((x, y), self.past)
-        ]
+        mask_x = self.past == 'X'
+        mask_o = self.past == 'O'
+        mask_empty = ~(mask_x | mask_o)
 
-        # 2. Move unsatisfied agents into the current grid.
+        count_x = self._neighbor_counts(mask_x)
+        count_o = self._neighbor_counts(mask_o)
+
+        # 1. Find all unsatisfied agents in the past grid.
+        unsatisfied_mask = (mask_x & (count_x < self.threshold)) | (mask_o & (count_o < self.threshold))
+
+        # An empty cell satisfies an X (resp. O) agent if it already has
+        # enough X (resp. O) neighbors -- placing the agent there doesn't
+        # change its own neighbor count, only its neighbors'.
+        satisfying_empty = {
+            'X': mask_empty & (count_x >= self.threshold),
+            'O': mask_empty & (count_o >= self.threshold),
+        }
+
+        # 2. For each type, find the nearest satisfying empty cell for
+        # every position on the grid in a single multi-source BFS.
+        nearest = {}
+        for agent_type in ('X', 'O'):
+            nearest[agent_type], _ = self._nearest_satisfying_cell(satisfying_empty[agent_type])
+
+        # 3. Move unsatisfied agents into the current grid. If several
+        # agents are nearest to the same empty cell, the first one
+        # processed claims it; the rest stay put and will retry (BFS
+        # again) on the next iteration.
         self.current = self.past.copy()
         taken: Set[Tuple[int, int]] = set()
 
-        for pos in unsatisfied:
+        rows, cols = np.where(unsatisfied_mask)
+        for x, y in zip(rows, cols):
+            pos = (int(x), int(y))
             agent_type = self.past[pos]
-            new_pos = self.find_satisfaction(pos, agent_type, taken)
-            if new_pos != pos:
+            new_pos = nearest[agent_type][pos]
+
+            if new_pos is not None and new_pos not in taken:
                 self.current[pos] = ' '
                 self.current[new_pos] = agent_type
                 taken.add(new_pos)
 
-        # 3. Swap: current becomes past for the next iteration.
+        # 4. Swap: current becomes past for the next iteration.
         self.past = self.current
 
     def visualize(self, title: str = '', save_path: str = None):

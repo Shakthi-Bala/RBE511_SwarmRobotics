@@ -1,0 +1,20 @@
+/home/alien/.local/lib/python3.10/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+
+Running simulation for t = 2
+t=2: saving snapshot at step 100
+t=2: saving snapshot at step 1000
+t=2: saving snapshot at step 5000
+t=2: saving snapshot at step 10000
+
+Running simulation for t = 3
+t=3: saving snapshot at step 100
+t=3: saving snapshot at step 1000
+t=3: saving snapshot at step 5000
+t=3: saving snapshot at step 10000
+
+Running simulation for t = 4
+t=4: saving snapshot at step 100
+t=4: saving snapshot at step 1000
+t=4: saving snapshot at step 5000
+t=4: saving snapshot at step 10000
