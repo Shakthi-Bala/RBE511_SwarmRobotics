@@ -20,7 +20,6 @@ def ratio(N, p):
 
 
 def local_slope(N, p):
-    """Exact d(log R)/d(log N) = q / (1 - N^-q)."""
     q = 1 - p
     return q / (1 - N**(-q))
 
@@ -40,7 +39,6 @@ def main():
     plt.savefig(PLOT_PATH, dpi=150)
     print(f"Plot saved to {PLOT_PATH}\n")
 
-    # Fitted slope from the plotted data vs. the 1-p prediction
     logN = np.log10(N)
     print(f"{'p':>4} {'1-p':>5} {'R(1e4)':>9} {'fit slope':>10} "
           f"{'slope@10':>9} {'slope@1e4':>10}")
@@ -50,9 +48,6 @@ def main():
               f"{local_slope(10, p):>9.3f} {local_slope(1e4, p):>10.3f}")
 
     print("\nVerdict: each curve is ~linear on log-log axes, so R ~ N^(1-p).")
-    print("Slope approaches 1-p from above; smaller p (stronger preferential")
-    print("attachment) -> steeper curve -> larger first-mover advantage.")
-    print("Curvature at small N is most visible for p near 1 (slow convergence).")
 
 
 if __name__ == "__main__":
