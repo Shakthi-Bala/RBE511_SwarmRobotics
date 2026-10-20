@@ -1,0 +1,220 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>RBE511 Midterm Sheet</title>
+<style>
+@page { size: letter; margin: 0.22in; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: #111; }
+body { font-family: "DejaVu Sans Condensed", "Arial Narrow", Arial, sans-serif; font-size: 6.85pt; line-height: 1.2; }
+.page { height: 10.54in; column-count: 4; column-gap: 0.09in; column-rule: 0.5px solid #bbb; column-fill: auto; overflow: hidden; }
+.page + .page { break-before: page; }
+h1 { font-size: 7.4pt; margin: 3px 0 1px; padding: 1px 3px; background: #1d3557; color: #fff; break-after: avoid; }
+h2 { font-size: 6.8pt; margin: 2px 0 0; color: #b5172b; break-after: avoid; }
+p { margin: 0 0 1.5px; }
+ul { margin: 0 0 1.5px; padding-left: 9px; }
+li { margin: 0; }
+b { color: #000; }
+.box { border: 0.7px solid #1d3557; background: #eef3f9; padding: 1.5px 3px; margin: 2px 0; break-inside: avoid; }
+.warn { border: 0.7px solid #b5172b; background: #fdf0f1; padding: 1.5px 3px; margin: 2px 0; break-inside: avoid; }
+.f { font-family: "DejaVu Serif", Georgia, serif; font-style: italic; }
+table { border-collapse: collapse; margin: 1px 0 2px; font-size: 6.2pt; }
+td, th { border: 0.5px solid #888; padding: 0 2.5px; text-align: center; }
+th { background: #e4e4e4; font-weight: 600; }
+.t { display: inline-block; vertical-align: top; margin-right: 3px; }
+.title { font-size: 8pt; font-weight: 700; text-align: center; margin: 0 0 2px; }
+.sm { font-size: 6pt; color: #333; }
+sub, sup { font-size: 70%; line-height: 0; }
+</style></head><body>
+
+<!-- ===================== PAGE 1 ===================== -->
+<div class="page">
+<div class="title">RBE511 Swarm Intelligence: Midterm Notes (L01–L10)</div>
+
+<h1>L01 Swarm Intelligence &amp; Self-Organization</h1>
+<p><b>SI properties</b> (Dorigo &amp; Birattari): <b>robustness, parallelism, adaptivity</b>. Inspiration: ant foraging/transport, bee waggle dance, bird murmurations, fish schools.</p>
+<p><b>Applications:</b> Ant Colony Optimization (1992, TSP), AntNet (1998, routing, stigmergy), Particle Swarm Opt. (1995), Swarm Robotics (2000s, Beni), Swarmanoid.</p>
+<div class="box"><b>Self-organization</b> (Camazine): a pattern at the global level <i>emerges solely from numerous interactions</i> among lower-level components; the rules use <b>only local information</b>, without reference to the global pattern.<br>
+<b>Basic mechanisms (common to all SO systems):</b> (1) <b>feedback</b>: positive and negative; (2) <b>exchange &amp; processing of information</b>.</div>
+<ul>
+<li><b>Negative feedback</b>: slows/inhibits a behavior → stability (homeostasis: insulin lowers blood sugar; hypothalamus regulates temperature).</li>
+<li><b>Positive feedback</b>: promotes/amplifies change (population explosion, epidemics). Population: births = +fb, deaths = −fb.</li>
+<li>Examples: ant trail formation (pheromone +fb, evaporation −fb), slime mold aggregation, army-ant living bridges (cost/benefit), <b>ant death spiral</b> (+fb gone wrong), fire-ant mound construction (beyond just ± feedback).</li>
+</ul>
+
+<h1>L02 Graph Theory</h1>
+<ul>
+<li><b>Graph</b> = nodes + edges; <b>neighbors</b> share an edge. <b>Path</b>: sequence where consecutive nodes are adjacent. <b>Cycle</b>: path with ≥3 edges, first = last node, others distinct (ARPANET cycles → survive one node failure).</li>
+<li><b>Connected</b>: path between every pair. <b>Connected component</b>: subset where (i) every node reaches every other, (ii) not part of a larger such set (maximal).</li>
+<li><b>Length</b> of path = #edges. <b>Distance</b> = length of shortest path. Found by <b>BFS</b> (queue; visit head; enqueue unvisited neighbors) → layers = distances.</li>
+</ul>
+<div class="box"><b>Giant component</b>: a component containing a <b>significant fraction</b> of all nodes. <b>Likely unique</b> because if two existed, a <b>single edge</b> between any of their many nodes would merge them (Americas &amp; Europe before 1492). Matters for cascades/epidemics: being in it exposes you to contagion.</div>
+<p><b>Small world / six degrees:</b> large networks have surprisingly short distances. Milgram (1960s): 296 starters forward letter to a Boston target via acquaintances; 64 chains completed, <b>median 6</b>. Bacon number avg ≈ 2.9.</p>
+
+<h1>L02 Strong / Weak Ties</h1>
+<p><b>Granovetter (1973)</b>: people found jobs through <b>acquaintances</b>, not close friends. Why?</p>
+<ul>
+<li><b>Triadic closure</b>: if two people have a friend in common, they are more likely to become friends in the future.</li>
+<li><b>Clustering coefficient</b> of A = probability two random friends of A are friends = <span class="f">(#edges among A's neighbors) / C(k,2)</span>, with <span class="f">C(k,2)=k(k−1)/2</span>, k = deg(A). Higher ⇔ stronger triadic closure. (Lecture ex.: 1/6 → 1/2 after closure.)</li>
+<li><b>Bridge</b>: edge A–B whose removal puts A, B in different components. Rare.</li>
+<li><b>Local bridge</b>: A and B have <b>no friends in common</b> (edge is in no triangle). <b>Span</b> = distance between A and B <i>after removing</i> the edge (always &gt;2). Local bridges are the opposite of triadic closure.</li>
+<li><b>Strong tie</b> = close friend; <b>weak tie</b> = acquaintance (kept vague on purpose).</li>
+</ul>
+<div class="box"><b>Strong Triadic Closure Property (STC)</b>: A <b>violates</b> STC if it has <b>strong</b> ties to B and C and there is <b>no edge (strong or weak)</b> B–C. Otherwise A satisfies it.<br>
+<b>Theorem:</b> if A satisfies STC and has <b>≥2 strong ties</b>, then <b>any local bridge</b> A is involved in is a <b>weak tie</b>.<br>
+<b>Proof (contradiction):</b> let A–B be a local bridge and strong. A has another strong tie A–C. STC ⇒ edge B–C exists ⇒ C is a common friend of A and B ⇒ A–B is not a local bridge. ⊥</div>
+<p><b>Strength of weak ties:</b> (1) friends know what you know; (2) bridges carry new info; (3) strong ties can't be local bridges; (4) so the new info arrives via weak ties (acquaintances). Facebook: 4 views of neighborhood (all friends / one-way comm. / mutual comm. / maintained).</p>
+<div class="warn"><b>STC procedure:</b> for every node v, list its <b>strong</b> neighbors; for <b>every pair</b> (B,C) of them check that edge B–C exists. Missing ⇒ v violates. A node with ≤1 strong tie always satisfies STC.<br>
+<b>Labeling an unknown edge A–F:</b> try S: does it create a pair (A strong to F &amp; X, no F–X edge), or the same at F? If yes, it must be W. Also check if it's a local bridge (then W by the theorem).<br>
+<b>Adding edges to satisfy STC:</b> for each violating pair add the missing edge. Label new edges <b>W</b> unless S is needed; a new S edge creates new strong pairs to check.</div>
+
+<h1>L02 Graph Partitioning &amp; Betweenness</h1>
+<p>Divisive (remove edges to reveal clusters) vs. agglomerative (build up). <b>Girvan–Newman</b>: (1) compute betweenness, delete highest; (2) <b>recompute</b>; (3) repeat.</p>
+<div class="box"><b>Betweenness of an edge</b>: for every pair of connected nodes, send 1 unit of flow, split <b>evenly over all k shortest paths</b> (1/k each). Betweenness = total flow an edge carries.<br>
+Edge joining groups of n<sub>1</sub> and n<sub>2</sub> nodes with no alternative: betweenness = <b>n<sub>1</sub>·n<sub>2</sub></b> (lecture: 7–8 edge = 7×7 = 49; 3–7 = 3×11 = 33).</div>
+<div class="warn"><b>Algorithm (contribution of root X):</b><br>
+<b>1. BFS from X</b>: draw layers by distance. Edges inside the same layer get <b>no flow</b> (never on a shortest path from X).<br>
+<b>2. Count shortest paths top-down:</b> s(X)=1; s(v) = Σ s(parents) (parents = neighbors one layer up).<br>
+<b>3. Flow bottom-up:</b> each node holds <b>1</b> (its own unit) + all flow arriving from children. Split that total to its parents <b>in proportion</b> to s(parent): edge (u→parent w) gets <span class="f">flow(u)·s(w)/s(u)</span>.<br>
+<b>4. Checks:</b> flows on root's edges sum to <b>n−1</b>; every node's outgoing = 1 + incoming.<br>
+<b>Full betweenness:</b> repeat with every node as root and sum edge labels (the sum counts each pair from both ends, so halve it to match the "1 unit per pair" convention).<br>
+<span class="sm">"Contribution of node X" = just steps 1–3 with root X. Root at the node asked!</span></div>
+
+<h1>L03 Homophily</h1>
+<p><b>Homophily</b>: we tend to be similar to our friends. External context (e.g., same class) creates edges not visible in the network. Can cause triadic closure.</p>
+<div class="box"><b>Homophily test</b> (binary attribute, fractions p and q=1−p): a random edge is cross-type with prob. <b>2pq</b>. If the fraction of cross edges is <b>significantly less than 2pq</b> ⇒ evidence of homophily; <b>significantly more</b> ⇒ <b>inverse homophily</b> (e.g., romantic relations in a high school). Lecture: 18 edges, 5 cross, p=2/3 ⇒ 2pq=4/9 ⇒ expect 8 &gt; 5 ⇒ homophily. Multi-valued: compare expected count per pair of values.</div>
+<ul>
+<li><b>Mechanisms of homophily:</b> <b>Selection</b>: edges form between people with similar <i>immutable</i> traits (ethnicity, school); traits drive edges. <b>Social influence</b>: people change <i>mutable</i> traits (behaviors, opinions) to become like their friends; edges drive traits. Opposite directions; untangled with <b>longitudinal studies</b>.</li>
+<li>Obesity (Christakis &amp; Fowler; 12,000 people, 32 yrs): clustering consistent with homophily; significant <b>social influence</b> ("contagion").</li>
+<li>Wikipedia editors: similarity = |articles both edited| / |articles either edited|. Similarity rises <b>before</b> first interaction (selection) and keeps rising <b>after</b> (influence): both at work.</li>
+</ul>
+<p><b>Schelling model</b>: X/O agents on an 8-connected grid; unsatisfied if <b>&lt; t</b> same-type neighbors ⇒ moves to a cell that satisfies it; repeated rounds. Lessons: (1) segregation emerges <b>without anyone seeking it</b> (even t=3 of 8); (2) a checkerboard would satisfy all, but random starts make integration unlikely; (3) immutable traits become correlated with mutable ones (where you live). Global pattern from local rules = self-organization.</p>
+
+<h1>L04 Laplacian &amp; Distributed Consensus</h1>
+<p>Graph function f: V→Y (battery, temperature, direction…). <b>Adjacency</b> A<sub>ij</sub>=1 if i~j. <b>(A·y)<sub>i</sub> = Σ<sub>j∈N(i)</sub> y<sub>j</sub></b>: each robot sums neighbors' values. <b>Power iteration:</b> A<sup>k</sup>y<sub>0</sub>/λ<sub>1</sub><sup>k</sup> → c<sub>1</sub>e<sub>1</sub> (eigvec of the <b>largest</b> eigenvalue = long-term diffusion).</p>
+<p><b>Degree matrix</b> D = diag(deg). <b>Laplacian L = D − A</b> (diag = degree, −1 per edge). Also <b>L = CᵀC</b>, C = incidence matrix (row per edge: +1, −1) = graph "gradient/nabla".</p>
+<div class="box"><b>Properties of L</b> (undirected): real symmetric ⇒ <b>real, non-negative eigenvalues</b>, orthogonal eigenvectors.<br>
+• Rows sum to 0 ⇒ <b>L·1 = 0</b> ⇒ <b>λ<sub>1</sub> = 0</b> (smallest), eigenvector <b>1</b>=[1…1]ᵀ.<br>
+• <b>Multiplicity of 0 = number of connected components.</b><br>
+• Order 0 = λ<sub>1</sub> ≤ λ<sub>2</sub> ≤ … ≤ λ<sub>N</sub>. <b>λ<sub>2</sub> &gt; 0 ⇔ connected</b>; λ<sub>2</sub>=0 ⇒ disconnected.<br>
+• λ<sub>2</sub> = <b>algebraic connectivity / Fiedler value</b>; its eigenvector = <b>Fiedler vector</b> (used for partitioning).<br>
+• Courant–Fischer: λ<sub>1</sub>=min<sub>‖x‖=1</sub> xᵀLx; λ<sub>2</sub>=min over ‖x‖=1, x⊥e<sub>1</sub>; λ<sub>N</sub>=max. Note xᵀLx = Σ<sub>edges</sub>(x<sub>i</sub>−x<sub>j</sub>)² ≥ 0.<br>
+• Examples: 4-node graph (deg 3,2,3,2) → 0,2,4,4; two separate edges → 0,0,2,2; one edge + 2 isolated → 0,0,0,2.</div>
+<div class="box"><b>Consensus:</b> ẏ<sub>i</sub> = −Σ<sub>j</sub>A<sub>ij</sub>(y<sub>i</sub>−y<sub>j</sub>) ⇔ <b>ẏ = −Ly</b>; discrete y[k+1] = y[k] − αLy[k] = (I−αL)y[k].<br>
+Converges if ∀i,j: y<sub>i</sub>−y<sub>j</sub>→0. Disconnected ⇒ no consensus. Solution <b>y(t)=e<sup>−Lt</sup>y(0)</b>. <b>Ren–Beard–McLain:</b> if M=−L has exactly one zero eigenvalue, lim e<sup>Mt</sup> = 1·zᵀ, Σz<sub>k</sub>=1; undirected ⇒ z<sub>i</sub>=1/N ⇒ <b>y<sub>i</sub> → (1/N)Σy<sub>j</sub>(0)</b> = <b>average consensus</b>.<br>
+<b>Summary:</b> connected, time-invariant, undirected graph + λ<sub>2</sub>&gt;0 ⇒ converges to the average of y(0). Larger λ<sub>2</sub> ⇒ faster. <span class="sm">(Discrete case also needs small α, e.g. α&lt;1/d<sub>max</sub>: standard, not in the slides.)</span></div>
+<p><b>Heat analogy:</b> h=−κ∇T; Gauss ⇒ ∂T/∂t = δ∇²T (Laplacian = div of gradient = local average change). Consensus = heat diffusion on a graph: an <b>isolated</b> body with uneven temperature relaxes to the <b>average</b>. Laplacian returns later for connectivity maintenance and follow-the-leader.</p>
+<h1>L05 Game Theory</h1>
+<p><b>Game</b> = <b>players</b>, <b>strategies</b>, <b>payoffs</b>. Assumptions: (1) the table encodes everything players care about; (2) everyone knows the whole table; (3) players are <b>rational</b> (maximize own payoff). Single-shot, simultaneous.</p>
+<ul>
+<li><b>Best response</b>: S<sub>1</sub> is a BR to S<sub>2</sub> if P<sub>1</sub>(S<sub>1</sub>,S<sub>2</sub>) ≥ P<sub>1</sub>(S′,S<sub>2</sub>) ∀S′. <b>Strict</b> BR: &gt; for all S′≠S<sub>1</sub> (unique).</li>
+<li><b>Dominant strategy</b>: a BR to <b>every</b> strategy of the other player. <b>Strictly dominant</b>: strict BR to every strategy (at most one).</li>
+<li><b>Nash equilibrium</b> (S<sub>1</sub>,S<sub>2</sub>): each is a BR to the other ⇒ no one wants to deviate <b>unilaterally</b>. Based on each player's belief that the other plays its part.</li>
+<li>Individual rationality ≠ social optimum (Prisoner's Dilemma).</li>
+</ul>
+<div class="t"><table><tr><th>PD</th><th>Silent</th><th>Confess</th></tr><tr><th>Silent</th><td>−1,−1</td><td>−10,0</td></tr><tr><th>Confess</th><td>0,−10</td><td><b>−4,−4</b></td></tr></table></div>
+<div class="t"><table><tr><th>Gen. PD</th><th>C</th><th>D</th></tr><tr><th>C</th><td>R,R</td><td>S,T</td></tr><tr><th>D</th><td>T,S</td><td>P,P</td></tr></table><span class="sm">T&gt;R&gt;P&gt;S</span></div>
+<p>Confess strictly dominant. Same structure: doping (3,3/1,4/4,1/2,2 = <b>arms race</b>), CO₂ emissions, foreign policy. Firms example (.48,.12/.60,.40/.40,.60/.32,.08): Firm 1 strictly dominant Low; Firm 2 none ⇒ Firm 2 plays BR to Low = Upscale.</p>
+<div class="t"><table><tr><th>Stag hunt</th><th>Stag</th><th>Hare</th></tr><tr><th>Stag</th><td>4,4</td><td>0,3</td></tr><tr><th>Hare</th><td>3,0</td><td>3,3</td></tr></table></div>
+<div class="t"><table><tr><th>Hawk-Dove</th><th>D</th><th>H</th></tr><tr><th>D</th><td>3,3</td><td>1,5</td></tr><tr><th>H</th><td>5,1</td><td>0,0</td></tr></table></div>
+<ul>
+<li><b>Coordination</b> (1,1/0,0/0,0/1,1): 2 NE, broken by <b>social conventions</b> (drive left/right). <b>Unbalanced</b> (Keynote 2,2): pick the better one. <b>Battle of the sexes</b> (2,1/1,2): players disagree; depends on how they settle conflicts.</li>
+<li><b>Stag hunt</b>: NE (S,S) &amp; (H,H). Stag = <b>Pareto optimal</b>; Hare = <b>risk dominant</b>. Models slime molds, orca carousel feeding.</li>
+<li><b>Hawk–Dove</b>: NE (D,H) &amp; (H,D) (anti-coordination); politics, evolution.</li>
+</ul>
+<div class="box"><b>Mixed strategies</b> (when no pure NE, e.g., attack–defense / zero-sum <b>matching pennies</b>). Player 1 plays row 1 w.p. p; Player 2 plays col 1 w.p. q. Expected payoff of a pure strategy vs. the opponent's mix: e.g. P1 Heads: (−1)q + 1(1−q) = 1−2q; Tails: 2q−1.<br>
+<b>Key principle:</b> in a mixed NE each player is <b>indifferent</b> between its pure strategies; otherwise the opponent exploits it. So <b>q is found from Player 1's payoffs</b> and <b>p from Player 2's payoffs</b>. Matching pennies: p=q=1/2.<br>
+<b>Run–Pass</b> (Off. Pass/Run vs. Def. Pass/Run: 0,0 / 10,−10 / 5,−5 / 0,0): Off.: pass 10−10q = run 5q ⇒ <b>q=2/3</b>; Def.: 5p−5 = −10p ⇒ <b>p=1/3</b>. Using your best play too often makes you predictable. Mixing = max surprise, unexploitable.</div>
+<div class="warn"><b>Pure NE procedure:</b> for each column mark P1's best row; for each row mark P2's best column; cells marked twice = NE. Or check each cell: can either player gain by switching alone?<br>
+<b>No pure NE</b> ⇔ following best responses cycles through all cells. If some player has a <b>strictly dominant</b> strategy, a pure NE always exists (the other player best-responds to it).<br>
+<b>Mixed NE:</b> set E[row1] = E[row2] (using P1's payoffs) ⇒ solve for q; set E[col1] = E[col2] (P2's payoffs) ⇒ p. Check 0≤p,q≤1. A 2×2 coordination game with 2 pure NE also has a 3rd, mixed NE. <b>Comparative statics:</b> changing only <i>my</i> payoffs changes the <i>opponent's</i> equilibrium mix, not mine.</div>
+
+</div>
+
+<!-- ===================== PAGE 2 ===================== -->
+<div class="page">
+
+<h1>L06 Traffic: Game-Theoretic Models</h1>
+<p>Players = drivers; strategies = routes; payoff = −travel time. Edge time T<sub>e</sub>(x), x = #cars on e. <b>Equilibrium:</b> every <b>used</b> route has the <b>same</b> time and no unused route is faster. With continuous x: write route times as functions of route flows, set used ones equal, use Σflows = N.</p>
+<div class="box"><b>Class example</b> (4000 cars; A→C x/100, C→B 45, A→D 45, D→B x/100): split 2000/2000 ⇒ <b>65 min</b> (all on one route: 85). <b>Braess's paradox</b>: add C→D with 0 min ⇒ unique NE: all take A-C-D-B ⇒ <b>80 min</b>: adding capacity made everyone worse. Real cases: closing roads improved traffic; power grids; "Ewing paradox" (star player).<br>
+<b>Roughgarden–Tardos:</b> linear costs T<sub>e</sub>=a<sub>e</sub>x+b<sub>e</sub> ⇒ equilibrium social cost ≤ <b>4/3</b> × social optimum (adding edges can hurt by at most 4/3).</div>
+<p><b>Defs:</b> <b>traffic pattern</b> = choice of path per driver; <b>social cost</b> = Σ travel times of all drivers = Σ<sub>e</sub> x<sub>e</sub>T<sub>e</sub>(x<sub>e</sub>); <b>socially optimal</b> = pattern of min social cost. Lecture 4-driver ex.: NE cost 4·(4+4)=32 vs. optimum 2(2+5)+2(5+2)=28.</p>
+<div class="box"><b>Best-response dynamics:</b> start anywhere; while not an equilibrium, pick a driver with a better route and switch them. Terminates? Not obvious (matching pennies cycles), so use a <b>progress measure</b>:<br>
+<b>Potential energy</b> Energy(e,x) = T<sub>e</sub>(1)+…+T<sub>e</sub>(x), Energy(e,0)=0; Energy(Z)=Σ<sub>e</sub>. When one driver switches: remove from old edges (−T<sub>e</sub>(x<sub>e</sub>) each), add to new edges (+T<sub>e</sub>(x<sub>e</sub>+1) each) ⇒ <b>ΔEnergy = driver's new time − old time &lt; 0</b>. Energy strictly decreases, takes finitely many values ⇒ must stop ⇒ <b>an equilibrium always exists</b>. Social cost is <i>not</i> the potential and can go up during the dynamics.<br>
+Linear: Energy(e,x) = a<sub>e</sub>x(x+1)/2 + b<sub>e</sub>x = x(a<sub>e</sub>(x+1)/2 + b<sub>e</sub>) ⇒ <b>½·SC ≤ Energy ≤ SC</b>.<br>
+<b>Chain:</b> SC(Z′) ≤ 2E(Z′) ≤ 2E(Z) ≤ 2SC(Z). Start at the optimum Z ⇒ reached equilibrium ≤ <b>2×</b> optimum (tight bound 4/3).</div>
+<div class="warn"><b>Traffic checklist:</b> list <b>all</b> simple routes (incl. connectors in both directions); compute edge loads from route flows; equal times on used routes; verify unused ≥ eq. time. New link added: the old NE survives iff a single deviator using the link (old loads + link time) is not faster than the eq. time. "Not optimal": move a few drivers to a slower route so many others speed up; compare Σ x·T. Discrete drivers: each driver counts (x+1 when joining).</div>
+
+<h1>L07 Information Cascades</h1>
+<p>Arise when (1) decisions are <b>sequential</b>, (2) later agents see <b>earlier actions</b> (not private signals), (3) they <b>rationally</b> drop their own info and follow (herding; restaurant example).</p>
+<p><b>Direct-benefit effects:</b> imitating changes your payoff <i>directly</i> (social network useless w/o friends). <b>Informational effects:</b> others' choices change the <i>information</i> you use (restaurant); affects payoff <i>indirectly</i>. iPhone: both. Course focuses on informational.</p>
+<div class="box"><b>Bayes:</b> P(A|B)=P(B|A)P(A)/P(B); total prob. P(B)=P(B|A)P(A)+P(B|¬A)P(¬A).<br>
+<b>Urn game</b> (3 erasers, 2:1; P(see majority color)=2/3, prior ½): P(maj-blue|blue)=2/3; P(maj-blue|b,b,r) = (4/27·½)/(1/9) = <b>2/3</b> ⇒ 3rd says blue despite seeing red ⇒ <b>cascade</b>.<br>
+<b>General model:</b> states G (prob p), B (1−p). Reject ⇒ 0; accept ⇒ v<sub>G</sub>&gt;0 or v<sub>B</sub>&lt;0, with v<sub>G</sub>p+v<sub>B</sub>(1−p)=0. Signals: P(H|G)=P(L|B)=q&gt;½.<br>
+P(G|H) = pq/[pq+(1−p)(1−q)] &gt; p.<br>
+a highs, b lows: <b>P(G|S) = p qᵃ(1−q)ᵇ / [p qᵃ(1−q)ᵇ + (1−p)(1−q)ᵃqᵇ]</b>; &gt;p if a&gt;b, &lt;p if a&lt;b, =p if a=b. Only <b>a−b</b> matters ⇒ accept if a&gt;b, reject if a&lt;b, tie ⇒ use own signal.</div>
+<ul>
+<li><b>Easy:</b> once declared choices differ by <b>≥2</b>, a cascade starts (later private signals are ignored).</li>
+<li><b>Can be wrong:</b> majority blue but first two draw red: (1/3)² = <b>1/9</b>.</li>
+<li><b>Fragile:</b> a little public info (two people showing their erasers) breaks it; cascade <b>length carries no info</b>.</li>
+<li><b>Wisdom of crowds</b> (Surowiecki): independent estimates average well; sequential/dependent ones can cascade (board members speaking in turn).</li>
+</ul>
+
+<h1>L08 Rich-Get-Richer / Power Laws</h1>
+<p>Popularity of WWW pages (in-links). Independent uniform links ⇒ CLT ⇒ Gaussian, which is <b>wrong</b>. Data: <b>power law f(k)=a·k<sup>−c</sup></b> (WWW c≈2): few huge hubs, most pages few links. Test: <b>log-log plot</b> is a straight line, log f = log a − c·log k. Ubiquitous: friends, calls, citations, book sales, city sizes, earthquakes.</p>
+<div class="box"><b>Model:</b> page j created; w.p. <b>p</b> link to a uniformly random earlier page; w.p. <b>1−p</b> pick a random earlier page i and copy its link ⇔ link to h w.p. ∝ in-links of h = <b>preferential attachment</b> (rich-get-richer). Earlier decisions affect later ones (cascade-like).<br>
+X<sub>j</sub>(t+1)−X<sub>j</sub>(t) = p/t + (1−p)X<sub>j</sub>(t)/t. Deterministic approx., q=1−p: <b>dx<sub>j</sub>/dt = (p+qx<sub>j</sub>)/t, x<sub>j</sub>(j)=0</b>.<br>
+Separate: ∫dx/(p+qx) = ∫dt/t ⇒ (1/q)ln(p+qx)=ln t+c ⇒ p+qx=At<sup>q</sup>; A=p/j<sup>q</sup> ⇒ <b>x<sub>j</sub>(t) = (p/q)[(t/j)<sup>q</sup> − 1]</b> (earlier j ⇒ more links).<br>
+x<sub>j</sub>(t)≥k ⇔ j ≤ t(qk/p+1)<sup>−1/q</sup> ⇒ fraction with ≥k links: <b>F(k)=(qk/p+1)<sup>−1/q</sup></b> (CCDF); f(k) = −dF/dk = (1/p)(qk/p+1)<sup>−1−1/q</sup> ∝ k<sup>−(1+1/q)</sup>.<br>
+<b>Exponent c = 1 + 1/(1−p)</b>. p→1: c→∞ (uniform, no heavy tail); p→0: c→2.</div>
+<p><b>Unpredictability:</b> popularity is fragile, especially early. MusicLab (Salganik, Dodds, Watts 2006): 8 parallel worlds showing download counts, ~15k visits ⇒ different hits, power laws; a 9th world without counts had no power law. <b>Scale-free network</b> = degree follows a power law: robust to <b>random</b> node failure; clusters around hubs; hubs give small world.</p>
+
+<h1>L09 Cascading Behaviors (Network Coordination)</h1>
+<div class="box">Edge game: both A ⇒ a each, both B ⇒ b each, mixed ⇒ 0. Node v, d neighbors, fraction p use A: payoff A = pda, B = (1−p)db ⇒ <b>adopt A iff p ≥ q = b/(a+b)</b>. (a=3,b=2 ⇒ q=2/5; a=4 ⇒ 1/3.)<br>
+<b>Dynamics:</b> all start with B; a set of <b>initial adopters</b> switches to A; in rounds, any node with ≥q fraction of A-neighbors switches to A (A never switches back). <b>Complete cascade</b> = everyone ends up A.</div>
+<div class="box"><b>Cluster of density p</b>: a set S where <b>every node</b> in S has <b>≥ p fraction of its neighbors</b> (whole-graph degree) inside S.<br>
+<b>Density of S = min over v∈S of (#nbrs of v in S)/deg(v).</b><br>
+<b>Theorem.</b> Initial adopters, threshold q: (1) if the remaining network contains a cluster of density <b>&gt; 1−q</b> ⇒ <b>no complete cascade</b> (clusters are obstacles); (2) if there's no complete cascade ⇒ the remaining network contains a cluster of density &gt; 1−q (clusters are the <b>only</b> obstacles).<br>
+<b>Proof 1:</b> suppose A enters the cluster; first node v to switch has A-neighbors only outside; &gt;1−q of its nbrs are inside (all B) ⇒ &lt;q are A ⇒ can't switch. ⊥<br>
+<b>Proof 2:</b> when spreading stops, let S = B nodes. Each w∈S did not switch ⇒ A-fraction &lt; q ⇒ fraction of nbrs in S &gt; 1−q ⇒ S is a cluster of density &gt; 1−q.</div>
+<div class="warn"><b>Exam procedure:</b> for each node in the group, count neighbors inside / its total degree; take the <b>minimum</b>. To predict spread: compute q, iterate rounds (update all simultaneously using the previous round), stop when nothing changes. To make A win: raise a (lower q) or seed well-placed nodes (position matters; bridge/boundary nodes).</div>
+<ul>
+<li>Homophily/tight communities act as <b>barriers</b>. Exposure ≠ adoption.</li>
+<li><b>Weak ties</b> (local bridges) spread <b>information</b> but not <b>adoption</b> of behaviors with thresholds (hybrid corn, activism: high threshold, need strong ties).</li>
+<li><b>Swarms:</b> dense clusters ⇒ Byzantine resilience but can block good behaviors (stuck in suboptimal equilibrium). Spread fast: seed bridge/scout robots. Resist faults: dense clusters (raise q). Balance: dense cores + sparse links. Tuning q = tuning the min. blocking density 1−q.</li>
+</ul>
+
+<h1>L10 Epidemics</h1>
+<p>Not a decision: depends on <b>pathogen</b> (contagiousness) and <b>contact network</b>. Modeled as random transmission w.p. p per contact.</p>
+<div class="box"><b>Branching process</b> (tree): infected meets k people, each infected w.p. p; wave n has <b>(pk)ⁿ</b> expected infected.<br>
+<b>Basic reproductive number R₀ = p·k</b> = expected new infections caused by one infected person. <b>R₀&lt;1</b> ⇒ dies out in finite steps w.p. 1; <b>R₀&gt;1</b> ⇒ persists forever w.p. &gt;0. <b>Knife-edge</b> at 1: quarantine lowers k, hygiene lowers p.</div>
+<ul>
+<li><b>SIR:</b> Susceptible → Infectious (for t<sub>I</sub> steps, infects each S neighbor w.p. p) → Removed (immune/dead). Arbitrary directed contact network. Branching = SIR on a tree with t<sub>I</sub>=1. Once-in-a-lifetime diseases.</li>
+<li><b>R₀ threshold fails off trees:</b> narrow infinite "channel", p=2/3, 2 edges to next layer ⇒ R₀=4/3&gt;1, but a layer of 4 edges blocks all w.p. (1/3)⁴=1/81 ⇒ eventually happens ⇒ dies out. <b>Network structure matters.</b></li>
+<li><b>SIR (t<sub>I</sub>=1) = percolation:</b> flip a coin (p) per edge in advance; a node is infected iff a path of "open" edges connects it to an initial infected node.</li>
+<li><b>SIS:</b> I returns to S after t<sub>I</sub>; can last forever. Knife-edge value p* proven for simple networks (none proved for SIR). SIS → SIR via <b>time-expanded</b> network (copy nodes per step).</li>
+<li><b>SIRS:</b> R lasts t<sub>R</sub> then back to S ⇒ temporary immunity ⇒ <b>local oscillations</b>. <b>Global synchronized oscillations</b> from the <b>small world</b>: Watts–Strogatz ring (homophily links) + rewiring w.p. c into random <b>weak ties</b>. Real data also has out-of-sync and irregular cycles (measles; syphilis 8–11 yr): open problem.</li>
+<li><b>Swarms:</b> news spreads like SIS (S = no news, I = forwarding, recovery = TTL expiry). Design R₀∈[1.5,3]: &lt;1 news dies; ≫1 congestion. Raise k via comm. range; lower p for fewer false alarms; quarantine high-degree robots for rumors. Faults/Byzantine data spread the same way ⇒ cut links to the source.</li>
+</ul>
+
+
+<h1>Mini Examples (my own graphs)</h1>
+<div class="box"><b>Betweenness, root X</b>; edges X–a, X–b, a–c, b–c, c–d.<br>
+Layers: {X} | {a,b} | {c} | {d}. Paths s: X=1, a=1, b=1, c=1+1=2, d=2.<br>
+Bottom-up: d holds 1 → c–d = 1. c holds 1+1=2, split by s(a):s(b)=1:1 → a–c = 1, b–c = 1. a holds 1+1=2 → X–a = 2; b → X–b = 2. Check: 2+2 = 4 = n−1 ✓.</div>
+<div class="box"><b>Cluster density:</b> S={u,v,w}, deg u=3 (2 in S), deg v=4 (2 in S), deg w=2 (2 in S) ⇒ fractions 2/3, 1/2, 1 ⇒ density = <b>1/2</b> (the min). Blocks a cascade iff 1/2 &gt; 1−q ⇔ q &gt; 1/2.</div>
+<div class="box"><b>Laplacian of path a–b–c:</b> L = [[1,−1,0],[−1,2,−1],[0,−1,1]], rows sum 0, eigenvalues <b>0, 1, 3</b> ⇒ λ₂ = 1 &gt; 0 ⇒ connected. Remove edge b–c ⇒ eigenvalues 0, 0, 2 ⇒ 2 components.</div>
+<div class="box"><b>Clustering:</b> A has 4 friends ⇒ C(4,2) = 6 pairs; if 3 of those pairs are linked ⇒ CC = 3/6 = 1/2.</div>
+<h1>Common Mistakes</h1>
+<ul>
+<li>Betweenness: root the BFS at the node <b>asked</b>; don't forget each node's own <b>+1</b>; same-layer edges = 0; split by path counts, not evenly.</li>
+<li>Span: remove the edge <b>first</b>, then find the shortest path.</li>
+<li>STC is checked per node over <b>pairs of strong</b> ties; a weak tie never forces an edge.</li>
+<li>Mixed NE: P1's probability comes from <b>P2's</b> payoffs (and vice versa).</li>
+<li>Cluster density uses the node's <b>full</b> degree; take the <b>min</b>; the condition is strict: <b>&gt; 1−q</b>.</li>
+<li>Traffic: count shared edges in <b>every</b> route using them; social cost = Σ cars × time.</li>
+<li>Cascade: an <b>A</b> threshold q = b/(a+b) (B's payoff on top!).</li>
+<li>λ₁ = 0 always; it's <b>λ₂</b> that tells connectivity.</li>
+</ul>
+<h1>Quick Theory Answers</h1>
+<p><b>Basic mechanisms of SO?</b> Positive &amp; negative feedback + exchange/processing of information (local rules, no global view). <b>Giant component, unique?</b> See L02. <b>Homophily mechanisms?</b> Selection &amp; social influence. <b>R₀?</b> p·k, threshold 1 on trees. <b>λ₁ of L?</b> 0 with eigvec 1; <b>λ₂?</b> &gt;0 iff connected, measures connectivity and consensus speed; #zero eigenvalues = #components. <b>Why weak ties?</b> STC theorem. <b>Why cascades are fragile?</b> Built on few signals. <b>Braess?</b> Adding a road can raise everyone's time at NE. <b>Why NE always exists in traffic?</b> Potential energy strictly decreases.</p>
+</div>
+</body></html>
