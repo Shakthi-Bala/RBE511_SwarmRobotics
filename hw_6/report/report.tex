@@ -1,0 +1,197 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+
+\graphicspath{{../Code/figures/}}
+
+\title{RBE511: Swarm Intelligence\\Homework 6}
+\author{Shakthi Bala}
+\date{}
+
+\begin{document}
+\maketitle
+
+I ran all experiments on eil51 ($n=51$, optimum 426) with $m=20$, $\alpha=1$,
+$\beta=2$, $\rho=0.1$, for 300 iterations and 10 seeds. Plots show mean $\pm$ std.
+
+\section*{Part 1: Vanilla AS}
+
+\subsection*{1.1}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth, trim={0 0 468bp 0}, clip]{as_results.png}
+  \caption{Vanilla AS: best tour length so far vs.\ iteration.}
+  \label{fig:as_conv}
+\end{figure}
+
+\subsection*{1.2}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth, trim={468bp 0 0 0}, clip]{as_results.png}
+  \caption{Vanilla AS: pheromone entropy vs.\ iteration.}
+  \label{fig:as_ent}
+\end{figure}
+
+\subsection*{1.3}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{ccc}
+    \toprule
+    Iteration & Best length & Entropy \\
+    \midrule
+    1   & 843.1 & 6.85 \\
+    10  & 516.1 & 6.01 \\
+    40  & 488.0 & 5.81 \\
+    100 & 472.9 & 5.73 \\
+    150 & 467.7 & 5.71 \\
+    300 & 459.5 & 5.69 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Vanilla AS, mean over 10 runs.}
+\end{table}
+
+Yes, it stagnated. In my runs, entropy flattens at about 5.7 around iteration 100, when the
+best tour is 472.9 (11.0\% gap). The final result is $459.5 \pm 5.7$, a 7.9\%
+gap. The pheromone settled on a fixed set of edges while the tours were still
+8--11\% longer than optimal. The best length does creep down a little after
+iteration 100, because random sampling occasionally finds a slightly better
+tour, but it is slow and the pheromone barely changes.
+
+\section*{Part 2: MMAS}
+
+\subsection*{2.1}
+I implemented MMAS in \texttt{mmas.py}: pheromone starts at $\tau_{max}$, only the
+iteration-best ant deposits, and $\tau$ is clamped to
+$[\tau_{min}, \tau_{max}]$ after evaporation and deposit. $L^*$ starts at
+$L_{nn}$ and the bounds are recomputed whenever a better tour is found.
+Since \texttt{run()} updates \texttt{best\_length} before
+\texttt{\_update\_pheromone} is called, I compare the iteration-best tour to
+$L^*$ instead.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lcccc}
+    \toprule
+    & Mean $\pm$ std & Best & Worst & Gap \\
+    \midrule
+    AS   & $459.5 \pm 5.7$ & 450.8 & 469.1 & 7.9\% \\
+    MMAS & $436.6 \pm 4.1$ & 430.4 & 444.3 & 2.5\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Best tour length at iteration 300 (10 runs).}
+\end{table}
+
+\subsection*{2.2}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{comparison_results.png}
+  \caption{Vanilla AS vs.\ MMAS: convergence (left) and pheromone entropy (right).}
+  \label{fig:cmp}
+\end{figure}
+
+\section*{Part 3: Analysis}
+
+\subsection*{3.1}
+AS stagnated. Entropy drops quickly in the first 40 iterations and plateaus
+around iteration 100 at about 5.7. The gap at that point is 11.0\%, and it only
+reaches 7.9\% by iteration 300.
+
+\subsection*{3.2}
+Yes. MMAS entropy stays above AS the whole run and is still decreasing at
+iteration 300, and the tour length keeps improving to a 2.5\% gap.
+\begin{itemize}
+  \item Initializing at $\tau_{max}$: all edges start equal and high, so early
+  deposits change little. Entropy stays near the maximum (7.86) for about 25
+  iterations.
+  \item Iteration-best deposit: once evaporation lowers the other edges, the
+  single best tour dominates. This is the sharp entropy drop between
+  iterations 25 and 50.
+  \item Clamping: no edge goes below $\tau_{min}$, so entropy cannot collapse.
+  With one tour at $\tau_{max}$ and the rest at $\tau_{min}$, the entropy is
+  5.74. AS is already below this by iteration 100.
+\end{itemize}
+Entropy is better than variance because the two algorithms have very different
+pheromone scales, and variance depends on scale. Entropy does not change if
+$\tau$ is multiplied by a constant, and with $\alpha=1$ neither do the ants'
+choice probabilities.
+
+\subsection*{3.3}
+I scaled each bound by 2 and 1/2 (Fig.~\ref{fig:sens}).
+\begin{itemize}
+  \item $2\tau_{min}$: too much exploration. Entropy stays at 6.6 and the
+  result is worse (450.9).
+  \item $\tau_{min}/2$: slightly better at 300 iterations (433.4) but lower
+  entropy, so it is closer to stagnating.
+  \item $2\tau_{max}$: almost no change. The best edges converge to
+  $1/(\rho L^*)$ and never reach the higher limit.
+  \item $\tau_{max}/2$: the best edges get capped too low and cannot stand out.
+  The result is 457.3, close to AS.
+\end{itemize}
+Both bad cases cut $\tau_{max}/\tau_{min}$ from $2n$ to $n$, so the ratio is
+what matters and MMAS is sensitive to it.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{sensitivity_tau_min.png}
+  \includegraphics[width=\textwidth]{sensitivity_tau_max.png}
+  \caption{MMAS with $\tau_{min}$ (top) and $\tau_{max}$ (bottom) scaled by 2 and 1/2.}
+  \label{fig:sens}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    Variant & Mean $\pm$ std & Best & Final $H$ \\
+    \midrule
+    Default              & $436.6 \pm 4.1$ & 430 & 5.86 \\
+    $2\tau_{min}$        & $450.9 \pm 5.8$ & 440 & 6.60 \\
+    $\tau_{min}/2$       & $433.4 \pm 4.3$ & 430 & 5.32 \\
+    $2\tau_{max}$        & $440.0 \pm 6.0$ & 430 & 5.86 \\
+    $\tau_{max}/2$       & $457.3 \pm 9.1$ & 447 & 6.49 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Sensitivity results at iteration 300.}
+\end{table}
+
+\subsection*{3.4}
+MMAS gains: it does not stagnate, it finds better tours (2.5\% vs.\ 7.9\% gap),
+and its results vary less between runs. MMAS costs: it is slow at the start
+(669 vs.\ 491 at iteration 25) and only passes AS at iteration 75, which is
+about 1500 tour evaluations. It also has a sensitive bound ratio.
+For Mars routing with very few evaluations I would use AS, because it is
+better for the first $\sim$1500 evaluations. If a few hundred iterations are
+affordable, MMAS is better.
+
+\section*{Part 4: Extra Credit}
+
+\subsection*{4.1}
+Set $\tau(t+1)=\tau(t)=\tau^*$:
+\[
+\tau^* = (1-\rho)\tau^* + \Delta\tau \;\Rightarrow\; \rho\tau^* = \Delta\tau
+\;\Rightarrow\; \tau^* = \frac{\Delta\tau}{\rho}.
+\]
+
+\subsection*{4.2}
+$\tau(t) = (1-\rho)^t\,\tau(0)$. Since $0 < 1-\rho < 1$,
+$(1-\rho)^t \to 0$, so $\tau(t) \to 0$. Convergence is geometric with rate
+$1-\rho$ per iteration: $\tau(t+1)/\tau(t) = 1-\rho$.
+
+\subsection*{4.3}
+(a) $\rho\to0$: $\tau^*\to\infty$. $\rho\to1$: $\tau^*\to\Delta\tau$.
+
+(b) $\tau_{winner}\to\Delta\tau/\rho$ and $\tau_{loser}\to0$, so
+$\tau_{winner}/\tau_{loser}\to\infty$ (growing like $(1-\rho)^{-t}$).
+
+(c) Losing edges decay to zero, so ants stop choosing them and keep building
+the same tour. This is the stagnation seen in Fig.~\ref{fig:as_ent}. With small
+$\rho$ the winning path holds $\Delta\tau/\rho$, which is much larger than the
+$\Delta\tau$ a new, better path gets from one deposit, so the old path is hard
+to replace. MMAS's $\tau_{min}$ keeps $\tau_{loser}$ from going to zero, so the
+ratio is bounded by $\tau_{max}/\tau_{min} = 2n$ and every edge can still be
+chosen.
+
+\end{document}
