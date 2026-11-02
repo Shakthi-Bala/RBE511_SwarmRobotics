@@ -96,6 +96,7 @@ class MaxMinAntSystem(AntSystem):
         """
         # Step 1: evaporation (same as AS)
         self.tau *= (1.0 - self.rho)
+        self._clamp_pheromone()
 
         # Step 2: Change (ii) — iteration-best deposit only
         best_idx    = int(np.argmin(lengths))
