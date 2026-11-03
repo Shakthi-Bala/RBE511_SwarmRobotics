@@ -25,10 +25,6 @@ Reference
 ---------
 Stützle, T. & Hoos, H.H. (2000). MAX-MIN Ant System.
 Future Generation Computer Systems, 16(8), 889-914.
-
-Your task
----------
-Search for the TODOs and fill in the lines marked as "..."
 """
 
 import os
