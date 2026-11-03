@@ -1,6 +1,6 @@
 """
-aco_scaffold.py
-===============
+as.py
+=====
 Scaffold for RBE 511 Homework 4: Ant Colony Optimization.
 
 Implements vanilla Ant System (AS) on the eil51 TSP benchmark

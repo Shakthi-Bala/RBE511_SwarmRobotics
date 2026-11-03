@@ -1,9 +1,9 @@
 """
-mmas_skeleton.py
-================
+mmas.py
+=======
 Part 2: MAX-MIN Ant System (Stützle & Hoos, 2000).
 
-This file extends aco_scaffold.py.  Import the scaffold classes, then
+This file extends as.py.  Import the AS classes, then
 define MaxMinAntSystem as a subclass of AntSystem, overriding only the
 parts that change.
 
@@ -91,10 +91,10 @@ class MaxMinAntSystem(AntSystem):
     def _update_pheromone(self, tours: list, lengths: list) -> None:
         """
         MMAS pheromone update:
-          1. Evaporate all edges.
+          1. Evaporate all edges, then clamp.
           2. Only the iteration-best ant deposits.
-          3. Clamp to [τ_min, τ_max].
-          4. Update bounds if a new best was found.
+          3. Update bounds if a new best was found.
+          4. Clamp to [τ_min, τ_max].
         """
         # Step 1: evaporation (same as AS)
         self.tau *= (1.0 - self.rho)
