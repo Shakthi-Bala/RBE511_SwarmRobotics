@@ -28,15 +28,21 @@ Future Generation Computer Systems, 16(8), 889-914.
 """
 
 import os
+import importlib
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Re-use everything from the scaffold
-from aco_scaffold import (
-    AntSystem, compute_distance_matrix, nearest_neighbour_tour,
-    tour_length, run_experiment, plot_convergence,
-    plot_pheromone_entropy, CITIES, OPT_LENGTH,
-)
+# Re-use everything from as.py ("from as import" is invalid since "as" is a keyword)
+_as = importlib.import_module("as")
+AntSystem               = _as.AntSystem
+compute_distance_matrix = _as.compute_distance_matrix
+nearest_neighbour_tour  = _as.nearest_neighbour_tour
+tour_length             = _as.tour_length
+run_experiment          = _as.run_experiment
+plot_convergence        = _as.plot_convergence
+plot_pheromone_entropy  = _as.plot_pheromone_entropy
+CITIES                  = _as.CITIES
+OPT_LENGTH              = _as.OPT_LENGTH
 
 
 # ---------------------------------------------------------------------------
