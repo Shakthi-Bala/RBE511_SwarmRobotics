@@ -32,7 +32,7 @@ def table(rows, widths):
 
 s = []
 s += [Paragraph("RBE511: Swarm Intelligence<br/>Homework 7", title),
-      Paragraph("Shakthi Bala", sub), Spacer(1, 6)]
+      Spacer(1, 6)]
 
 s.append(Paragraph(
     "All numbers come from headless ARGoS runs, 10 seeds per setting. Diffusion runs were 120 s and "
