@@ -43,14 +43,14 @@ s.append(Paragraph("Exercise 1.1: Diffusion", h1))
 s.append(Paragraph("1. Changing ANGLE_THRESHOLD and LENGTH_THRESHOLD", h2))
 s.append(Paragraph(
     "ANGLE_THRESHOLD sets how far off the heading an obstacle can be and still cause a turn. At 22.5&deg; and "
-    "45&deg; robots were stuck about 66% of the time. Once a robot hits a wall or another robot at an angle, "
+    "45&deg; robots were stuck about two-thirds of the time. Once a robot hits a wall or another robot at an angle, "
     "the obstacle sits more than 45&deg; off its nose, so it is ignored and the robot keeps pushing into it. "
-    "From 90&deg; up, stuck time is zero. Going past 90&deg; lowers contacts (4.6% to 1.7%) but also coverage "
-    "(77% to 70% of the 20 cm cells), because robots now turn away from things behind them too.", body))
+    "From 90&deg; up, no robot gets stuck. Going past 90&deg; means fewer collisions, but the swarm covers less "
+    "of the arena, because robots now also turn away from things behind them.", body))
 s.append(Paragraph(
     "LENGTH_THRESHOLD is more sensitive than its small values suggest. The vector sum is divided by 24, so a "
     "single sensor at full reading gives a length of only 1/24 = 0.042. Values up to 0.05 change little, but "
-    "at 0.1 robots are stuck 10% of the time and at 0.2 58%, because by the time the length crosses the "
+    "at 0.1 robots start getting stuck, and at 0.2 they are stuck more than half the time, because by the time the length crosses the "
     "threshold the robot is already touching the obstacle.", body))
 s.append(Image(FIG, width=5.6 * inch, height=5.6 * inch * 2.6 / 7))
 s.append(Paragraph("Figure 1: Mean and std over 10 seeds. The other parameter is at its default (90&deg; or 0).", cap))
@@ -59,10 +59,10 @@ s.append(Paragraph("2. Crowded arena (30 robots, 20 obstacles)", h2))
 s.append(Paragraph(
     "In hw7.argos I changed the foot-bot quantity from 10 to 30 and the box and cylinder quantities from 5 to 10 "
     "each. The default max_trials of 100 was enough to place everything. With the original thresholds the "
-    "algorithm mostly still works, but the average hides some bad cases. Mean stuck time only rises from 0% to "
-    "1.5%, yet in 5 of the 10 runs at least one robot was trapped for more than 10 s, and the worst case was "
-    "76 s. With 10 robots, no robot was ever stuck for more than 1 s. Robots also spent 11.5% of their time "
-    "touching another robot, versus 4.6%. The controller has no memory or randomness, so a robot in a narrow gap "
+    "algorithm mostly still works, but the average hides some bad cases. Average stuck time barely changes, "
+    "yet in half the runs at least one robot was trapped for more than 10 s, the worst for over a minute. "
+    "With 10 robots, no robot was ever stuck for more than a second. Robots also ran into each other about "
+    "two and a half times as often. The controller has no memory or randomness, so a robot in a narrow gap "
     "where left and right readings cancel can stay there until a neighbour pushes it out.", body))
 s.append(KeepTogether(table([
     ["Setup", "Stuck", "Touching", "Coverage", "Runs with a robot stuck > 10 s"],
