@@ -32,7 +32,7 @@ def make(name, seed, n, P, R, moving=0, rab=1.0, spacing=0.4):
     s = BASE_ARGOS
     s = re.sub(r"<visualization>.*</visualization>", "", s, flags=re.S)
     s = s.replace("<params>", f'<params bytecode_file="{d}/c.bo" debug_file="{d}/c.bdb">')
-    secs = int(12 / P / 10) + 30
+    secs = int(40 / P / 10) + 60
     s = s.replace('length="0"', f'length="{secs}"').replace('random_seed="124"', f'random_seed="{seed}"')
     blocks = re.findall(r"<distribute>.*?</distribute>", s, flags=re.S)
     s = s.replace(blocks[0], GRID.format(d=spacing, n=n, q=n * n, rab=rab))
@@ -63,6 +63,11 @@ if __name__ == "__main__":
                 for R in [2, 5, 10, 20]:
                     for s in seeds:
                         cfgs.append(dict(name=f"sw_{n}_{P}_{R}_{s}", seed=s, n=n, P=P, R=R))
+    if which == "low":
+        for n in [3, 5, 7, 9]:
+            for R in [2, 5]:
+                for s in seeds:
+                    cfgs.append(dict(name=f"lo_{n}_{R}_{s}", seed=s, n=n, P=0.001, R=R))
     if which == "moving":
         for n in [3, 5, 7, 9]:
             for mv in [0, 1]:
