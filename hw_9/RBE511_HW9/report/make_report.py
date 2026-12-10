@@ -48,7 +48,7 @@ s.append(p(
     "from the center, and end up in a ring of radius about 0.45 m where neighbours are almost at the safety "
     "distance. The ring then slowly turns and leaks robots out one at a time, so the paths in Figure 1 (left) "
     "have kinks near the center. There were no collisions (closest centers 0.25 m, contact is at 0.17 m) and "
-    "all robots arrived, but the last one took 125 s in the GUI run and 103 to 165 s over the three seeds, "
+    "all robots arrived, but the last one took 125 s with seed 1 and between 103 and 165 s over the three seeds, "
     "4 to 6 times the 27 s of a robot alone."))
 s.append(p(
     "<b>CBF</b> (N = 8, &gamma; = 1 s<sup>-1</sup>). The robots approach the center more smoothly, but around "
@@ -56,7 +56,7 @@ s.append(p(
     "(Figure 1, middle). The minimum distance stays at 0.366 m from t = 30 s to the end. Nothing collides, "
     "but nobody arrives, even after 300 s."))
 s.append(p(
-    "This is not a bug, it is a deadlock, and the CBF is doing exactly what it promises. Each robot gets "
+    "It is not a bug. The robots are in a deadlock, and the CBF still does what it is supposed to do. Each robot gets "
     "one half-plane per neighbour, n<sub>ij</sub><super>T</super>u &ge; c<sub>ij</sub> with n<sub>ij</sub> "
     "pointing away from j. When j is at the safety distance h<sub>ij</sub> = 0, so c<sub>ij</sub> = 0 and "
     "the robot may only move sideways or away from j. With neighbours all around, the intersection of these "
@@ -167,10 +167,10 @@ s.append(p(
     "ORCA needs their velocities, which must be differentiated from noisy positions or communicated, and "
     "its half-planes move with those errors. The CBF program is always feasible and comes with a safety "
     "proof that does not depend on the escape mechanism, while ORCA can fall back to violating its "
-    "constraints in exactly the dense situations that matter. &gamma; = 1 kept the closest pair at 0.31 m "
+    "constraints in the dense situations where it is needed most. &gamma; = 1 kept the closest pair at 0.31 m "
     "(close to 2R = 0.33 m), while &gamma; = 3 and 10 went down to 0.26 m and &gamma;&middot;dt = 1 at "
-    "&gamma; = 10 leaves no margin for sensing delay. The 8 s lost compared to &gamma; = 3 is a fair price for "
+    "&gamma; = 10 leaves no margin for sensing delay. I think losing 8 s compared to &gamma; = 3 is worth "
     "that margin on real robots."))
 
-SimpleDocTemplate(OUT, pagesize=letter, leftMargin=0.8 * inch, rightMargin=0.8 * inch,
+SimpleDocTemplate(OUT, pagesize=letter, title="RBE511 Homework 9", author="Shakthi Bala", leftMargin=0.8 * inch, rightMargin=0.8 * inch,
                   topMargin=0.6 * inch, bottomMargin=0.6 * inch).build(s)
