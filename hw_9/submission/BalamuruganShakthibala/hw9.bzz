@@ -1,0 +1,137 @@
+#
+# RBE511 - Collision-free navigation with ORCA and CBF
+#
+# Every robot drives its effective center p toward its goal. At every step
+# it computes a preferred velocity, filters it through ORCA or the CBF, and
+# converts the result into wheel speeds.
+#
+# Globals set by the loop functions (read them, do not assign them):
+#   METHOD   "orca" or "cbf"
+#   TAU      ORCA time horizon (s)
+#   GAMMA    CBF gain (1/s)
+#   GOAL     {.x, .y} the goal of this robot (m)
+#
+# Globals and functions set by the controller (read them, do not assign them):
+#   OFFSET       distance D between the wheel axle center and p (m)
+#   AXLE         distance between the wheels (m)
+#   EFF_RADIUS   effective radius R (m)
+#   MAX_SPEED    maximum speed of p (m/s)
+#   DT           control period (s)
+#   orca(v_pref, tau)    returns the ORCA velocity {.x, .y} for p
+#   cbf(v_pref, gamma)   returns the CBF velocity {.x, .y} for p
+#
+# orca() and cbf() get the position and velocity of this robot and of its
+# neighbors from an ideal sensor: you only pass the preferred velocity and
+# the parameter.
+#
+# All positions and velocities are in the global frame, in m and m/s.
+#
+
+########################################
+# Small vector helpers
+########################################
+
+function vec(x, y)    { return { .x = x, .y = y } }
+function vadd(a, b)   { return vec(a.x + b.x, a.y + b.y) }
+function vsub(a, b)   { return vec(a.x - b.x, a.y - b.y) }
+function vscale(a, s) { return vec(a.x * s, a.y * s) }
+function vlen(a)      { return math.sqrt(a.x * a.x + a.y * a.y) }
+
+# Rotates a by the given angle (radians, positive = counterclockwise)
+function vrot(a, angle) {
+  var c = math.cos(angle)
+  var s = math.sin(angle)
+  return vec(c * a.x - s * a.y, s * a.x + c * a.y)
+}
+
+########################################
+# Navigation
+########################################
+
+# Position of the effective center: p = q + D (cos theta, sin theta)
+function effective_center() {
+  var th = pose.orientation.yaw
+  return { .x = pose.position.x + OFFSET * math.cos(th),
+           .y = pose.position.y + OFFSET * math.sin(th) }
+}
+
+# Preferred velocity: straight to the goal at MAX_SPEED, slowing down in the
+# last few centimeters. to_goal is the vector from p to the goal, dist its length.
+function preferred_velocity(to_goal, dist) {
+  if(dist < 0.01) return { .x = 0.0, .y = 0.0 }
+  var k = math.min(MAX_SPEED, dist) / dist
+  return { .x = k * to_goal.x, .y = k * to_goal.y }
+}
+
+# Drives the effective center at velocity v.
+# Since p is fully controllable, v maps to a forward speed and a turning speed:
+#   forward = v . (cos theta, sin theta)
+#   turning = v . (-sin theta, cos theta) / D
+function drive(v) {
+  var c = math.cos(pose.orientation.yaw)
+  var s = math.sin(pose.orientation.yaw)
+  var fwd = v.x * c + v.y * s
+  var turn = (-v.x * s + v.y * c) / OFFSET
+  # set_wheels() wants cm/s
+  set_wheels(100.0 * (fwd - turn * AXLE / 2.0),
+             100.0 * (fwd + turn * AXLE / 2.0))
+}
+
+########################################
+# Exercise 3: deadlock escape
+########################################
+
+#
+# Returns the preferred velocity to give to the collision-avoidance filter.
+#   v_pref  the velocity straight to the goal
+#   dist    the distance between p and the goal
+# Useful globals: v (the velocity chosen at the previous step), MAX_SPEED, DT.
+# Useful helpers: vlen(), vscale(), vrot().
+#
+# The more the filter slows the robot down, the more v_pref is turned
+# clockwise (keep right), up to 90 degrees when the robot is fully stopped.
+#
+function escape_deadlock(v_pref, dist) {
+  var s = vlen(v_pref)
+  if(s < 0.001 or dist < 0.3) return v_pref
+  var held = 1.0 - vlen(v) / s
+  if(held < 0.0) held = 0.0
+  return vrot(v_pref, -held * math.pi / 2.0)
+}
+
+########################################
+# Buzz hooks
+########################################
+
+# Executed once when the script is loaded
+function init() {
+  v = vec(0.0, 0.0)  # velocity of p chosen at the previous step
+}
+
+# Executed at every step
+function step() {
+  var p = effective_center()
+  var to_goal = { .x = GOAL.x - p.x, .y = GOAL.y - p.y }
+  var dist = math.sqrt(to_goal.x * to_goal.x + to_goal.y * to_goal.y)
+  var v_pref = escape_deadlock(preferred_velocity(to_goal, dist), dist)
+  # Collision avoidance
+  if(METHOD == "orca")
+    v = orca(v_pref, TAU)
+  else
+    v = cbf(v_pref, GAMMA)
+  drive(v)
+  # Green LEDs: arrived; blue: on the way
+  if(dist < 0.1)
+    set_leds(0, 255, 0)
+  else
+    set_leds(0, 0, 255)
+}
+
+# Executed when the Reset button is pressed
+# (the script is then reloaded, so init() runs again)
+function reset() {
+}
+
+# Executed once when the robot is removed
+function destroy() {
+}

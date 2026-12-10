@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 hw_*/Code/exp/runs/
+hw_*/RBE511_HW*/build/

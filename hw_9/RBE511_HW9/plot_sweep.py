@@ -62,8 +62,8 @@ def plot(fname):
                     vals = [fun(r) for r in group[(n, x)]]
                     m = sum(vals) / len(vals)
                     means.append(m)
-                    lo.append(m - min(vals))
-                    hi.append(max(vals) - m)
+                    lo.append(max(m - min(vals), 0))
+                    hi.append(max(max(vals) - m, 0))
                     complete.append(all(int(r["arrived"]) == n for r in group[(n, x)]))
                 ax.errorbar(xs, means, yerr=[lo, hi], capsize=3, marker="o",
                             color=color, label=f"{n} robots")

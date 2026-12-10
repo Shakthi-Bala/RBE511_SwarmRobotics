@@ -88,11 +88,15 @@ function drive(v) {
 # Useful globals: v (the velocity chosen at the previous step), MAX_SPEED, DT.
 # Useful helpers: vlen(), vscale(), vrot().
 #
-# TODO: detect when the robot is stuck (it barely moves, but it is still far
-# from its goal) and change v_pref to get it unstuck.
+# The more the filter slows the robot down, the more v_pref is turned
+# clockwise (keep right), up to 90 degrees when the robot is fully stopped.
 #
 function escape_deadlock(v_pref, dist) {
-  return v_pref
+  var s = vlen(v_pref)
+  if(s < 0.001 or dist < 0.3) return v_pref
+  var held = 1.0 - vlen(v) / s
+  if(held < 0.0) held = 0.0
+  return vrot(v_pref, -held * math.pi / 2.0)
 }
 
 ########################################
