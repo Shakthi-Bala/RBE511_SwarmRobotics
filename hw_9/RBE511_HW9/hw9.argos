@@ -1,0 +1,145 @@
+<?xml version="1.0" ?>
+<argos-configuration>
+
+  <!-- ************************* -->
+  <!-- * General configuration * -->
+  <!-- ************************* -->
+  <framework>
+    <system threads="0" />
+    <!--
+        - length: the run stops after this many seconds even if some robots
+          have not arrived (the loop functions stop it earlier when all
+          robots have arrived)
+        - ticks_per_second: 10 means a control period of 0.1 s
+        - random_seed: changes the small random offsets of the initial
+          positions; set it to 0 to take it from the clock
+    -->
+    <experiment length="300"
+                ticks_per_second="10"
+                random_seed="1" />
+  </framework>
+
+  <!-- *************** -->
+  <!-- * Controllers * -->
+  <!-- *************** -->
+  <controllers>
+
+    <!--
+        The controller is a foot-bot Buzz controller with two extra Buzz
+        functions, orca() and cbf(). It is compiled in build/libhw9.
+    -->
+    <buzz_controller_nav id="fbc" library="build/libhw9">
+      <actuators>
+        <differential_steering implementation="default" />
+        <leds                  implementation="default" medium="leds" />
+        <range_and_bearing     implementation="default" />
+      </actuators>
+      <sensors>
+        <range_and_bearing implementation="medium" medium="rab" show_rays="false" />
+        <positioning       implementation="default" />
+      </sensors>
+      <!--
+          - bytecode_file, debug_file: the compiled Buzz script
+            (run 'bzzc hw9.bzz' to create them)
+          - offset: distance D between the wheel axle center and the
+            effective center (m)
+          - margin: extra safety margin added to the effective radius (m)
+          - max_speed: maximum speed of the effective center (m/s)
+      -->
+      <params bytecode_file="hw9.bo"
+              debug_file="hw9.bdb"
+              offset="0.07"
+              margin="0.01"
+              max_speed="0.15" />
+    </buzz_controller_nav>
+
+  </controllers>
+
+  <!-- ****************** -->
+  <!-- * Loop functions * -->
+  <!-- ****************** -->
+  <!--
+      - method: "orca" or "cbf"
+      - tau: ORCA time horizon (s)
+      - gamma: CBF gain (1/s)
+      - robots: number of robots on the circle
+      - circle_radius: radius of the circle (m)
+      - jitter: random offset of the initial positions, in [-jitter,jitter] (m)
+      - goal_tolerance: a robot has arrived when it is this close to its goal (m)
+      - sensing_range: a robot senses the position and velocity of the
+        robots within this distance (m)
+      - log: per-step log (time, robots arrived, min distance, collisions)
+      - summary: one line per run is appended to this file
+      - trajectories: if not empty, the robot positions at each step are
+        written to this file
+  -->
+  <loop_functions library="build/libhw9"
+                  label="nav_loop_functions"
+                  method="orca"
+                  tau="2.0"
+                  gamma="1.0"
+                  robots="8"
+                  circle_radius="2.0"
+                  jitter="0.02"
+                  goal_tolerance="0.1"
+                  sensing_range="3.0"
+                  log="nav.dat"
+                  summary="summary.tsv"
+                  trajectories="" />
+
+  <!-- *********************** -->
+  <!-- * Arena configuration * -->
+  <!-- *********************** -->
+  <!--
+      Walls 3.9 m from the center keep robots that wander away inside the
+      arena. The collision-avoidance methods do not know about the walls,
+      and touching a wall does not count as a collision.
+  -->
+  <arena size="8, 8, 1" center="0,0,0.5">
+    <floor id="floor"
+           source="loop_functions"
+           pixels_per_meter="50" />
+    <box id="wall_north" size="7.9,0.1,0.2" movable="false">
+      <body position="0,3.95,0" orientation="0,0,0" />
+    </box>
+    <box id="wall_south" size="7.9,0.1,0.2" movable="false">
+      <body position="0,-3.95,0" orientation="0,0,0" />
+    </box>
+    <box id="wall_east" size="0.1,7.9,0.2" movable="false">
+      <body position="3.95,0,0" orientation="0,0,0" />
+    </box>
+    <box id="wall_west" size="0.1,7.9,0.2" movable="false">
+      <body position="-3.95,0,0" orientation="0,0,0" />
+    </box>
+  </arena>
+
+  <!-- ******************* -->
+  <!-- * Physics engines * -->
+  <!-- ******************* -->
+  <physics_engines>
+    <dynamics2d id="dyn2d" />
+  </physics_engines>
+
+  <!-- ********* -->
+  <!-- * Media * -->
+  <!-- ********* -->
+  <media>
+    <range_and_bearing id="rab" check_occlusions="false" />
+    <led id="leds" />
+  </media>
+
+  <!-- ****************** -->
+  <!-- * Visualization * -->
+  <!-- ****************** -->
+  <visualization>
+    <qt-opengl>
+      <user_functions label="buzz_qt" />
+      <camera>
+        <placements>
+          <placement index="0" position="0,0,7" look_at="0,0,0" up="0,1,0" lens_focal_length="30" />
+        </placements>
+      </camera>
+    </qt-opengl>
+  </visualization>
+
+</argos-configuration>
